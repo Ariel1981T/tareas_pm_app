@@ -7,9 +7,7 @@ from utils.dates_logic import calcular_estado_tarea, semaforo_emoji
 
 st.set_page_config(page_title="IMEMSA · Tareas PM", page_icon="📋", layout="wide")
 
-# ----------------------------------------------------------------
-# Estilo IMEMSA (navy #0D2B6E / rojo #C41E2E)
-# ----------------------------------------------------------------
+
 st.markdown("""
 <style>
     .stApp { background-color: #f4f6fb; }
@@ -24,9 +22,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ----------------------------------------------------------------
-# Login simple (por correo registrado en tabla usuarios)
-# ----------------------------------------------------------------
+
 if "usuario" not in st.session_state:
     st.title("📋 Sistema de Tareas · IMEMSA")
     st.subheader("Iniciar sesión")
@@ -42,9 +38,7 @@ if "usuario" not in st.session_state:
 
 usuario = st.session_state["usuario"]
 
-# ----------------------------------------------------------------
-# Barra lateral / navegación por rol
-# ----------------------------------------------------------------
+
 st.sidebar.markdown(f"**{usuario['nombre']}**")
 st.sidebar.caption(usuario["rol"])
 if st.sidebar.button("Cerrar sesión"):
@@ -61,9 +55,7 @@ seccion = st.sidebar.radio("Menú", opciones)
 st.title("📋 Sistema de Tareas · IMEMSA")
 
 
-# ==================================================================
-# PM/Admin: Asignar tarea
-# ==================================================================
+
 if seccion == "Asignar tarea":
     st.subheader("Asignar nueva tarea")
     gerentes = db.obtener_usuarios(rol="Gerente")
@@ -112,9 +104,7 @@ if seccion == "Asignar tarea":
                         st.success(f"Tarea {folio} creada, notificada en Chat y reflejada en Google Tasks.")
 
 
-# ==================================================================
-# PM/Admin: Aplazamientos pendientes
-# ==================================================================
+
 elif seccion == "Aplazamientos pendientes":
     st.subheader("Solicitudes de aplazamiento pendientes")
     pendientes = db.obtener_aplazamientos_pendientes()
@@ -136,9 +126,7 @@ elif seccion == "Aplazamientos pendientes":
                 st.rerun()
 
 
-# ==================================================================
-# PM/Admin: Reporte por gerente
-# ==================================================================
+
 elif seccion == "Reporte por gerente":
     st.subheader("Informe por gerente")
     gerentes = db.obtener_usuarios(rol="Gerente")
@@ -172,9 +160,7 @@ elif seccion == "Reporte por gerente":
         st.info("Este gerente no tiene tareas registradas.")
 
 
-# ==================================================================
-# PM/Admin: Todas las tareas (vista general con semáforo)
-# ==================================================================
+
 elif seccion == "Todas las tareas":
     st.subheader("Todas las tareas · vista de semáforo")
     tareas = db.obtener_tareas()
@@ -201,9 +187,7 @@ elif seccion == "Todas las tareas":
                     st.rerun()
 
 
-# ==================================================================
-# Gerente: Mis tareas
-# ==================================================================
+
 elif seccion == "Mis tareas":
     st.subheader("Mis tareas")
     tareas = db.obtener_tareas(gerente_id=usuario["id"])
@@ -248,9 +232,7 @@ elif seccion == "Mis tareas":
                         st.rerun()
 
 
-# ==================================================================
-# Gerente: Solicitar aplazamiento
-# ==================================================================
+
 elif seccion == "Solicitar aplazamiento":
     st.subheader("Solicitar aplazamiento")
     tareas = [t for t in db.obtener_tareas(gerente_id=usuario["id"]) if t["estado"] == "Abierta"]
