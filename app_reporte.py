@@ -1,27 +1,4 @@
-"""
-Reporte de Tareas · IMEMSA
 
-App de una sola pantalla: lee Google Tasks de la cuenta de CADA
-gerente (una cuenta por persona, cada una autorizada individualmente
-con su propio refresh_token) y genera un Excel consolidado.
-
-Es de SOLO LECTURA — nunca escribe ni modifica nada en Tasks.
-
-Requiere en .streamlit/secrets.toml (generado automáticamente por
-armar_secrets.py, ver ese script):
-
-[google_oauth]
-client_id = "..."
-client_secret = "..."
-
-[[gerentes]]
-nombre = "Rodrigo Herrera"
-refresh_token = "..."
-
-[[gerentes]]
-nombre = "Florentino Pérez"
-refresh_token = "..."
-"""
 
 import io
 import time
@@ -80,9 +57,7 @@ st.markdown("""
 _mostrar_debug = st.query_params.get("debug") == "1"
 
 
-# --------------------------------------------------------------
-# Conexión de solo lectura a Google Tasks, una por gerente
-# --------------------------------------------------------------
+
 def obtener_servicio(refresh_token: str):
     """Se reconstruye en cada llamada (no se cachea) para evitar reutilizar
     una conexión de red que haya quedado rota (ej. error 'Broken pipe')."""
@@ -193,9 +168,7 @@ def extraer_todas_las_cuentas():
     return pd.DataFrame(todas_las_filas), errores
 
 
-# --------------------------------------------------------------
-# Métricas ejecutivas para el Dashboard
-# --------------------------------------------------------------
+
 def calcular_metricas(df: pd.DataFrame) -> dict:
     hoy = date.today()
 
@@ -209,7 +182,7 @@ def calcular_metricas(df: pd.DataFrame) -> dict:
 
     vencidas_abiertas = abiertas[abiertas["Semáforo"].str.startswith("Vencida", na=False)]
 
-    # Efectividad por gerente
+    
     filas_gerente = []
     for gerente, grupo in df.groupby("Gerente"):
         cerr = grupo[grupo["Estado Google Tasks"] == "Completada"]
@@ -229,13 +202,13 @@ def calcular_metricas(df: pd.DataFrame) -> dict:
         })
     df_gerente = pd.DataFrame(filas_gerente).sort_values("Gerente")
 
-    # Distribución de semáforo
+    
     conteo_semaforo = df["Semáforo"].value_counts().to_dict()
 
-    # Distribución por categoría (Lista)
+    
     conteo_categoria = df["Lista"].value_counts().to_dict()
 
-    # Aging de tareas vencidas y abiertas (días de atraso)
+    
     buckets_aging = {"0-3 días": 0, "4-7 días": 0, "8+ días": 0}
     for _, row in vencidas_abiertas.iterrows():
         fv = row["Fecha de vencimiento"]
@@ -289,7 +262,7 @@ def generar_excel(df: pd.DataFrame) -> bytes:
     buffer = io.BytesIO()
 
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-        # ---------- Hoja 1: Tareas (detalle) ----------------------------
+        
         df.to_excel(writer, sheet_name="Tareas", index=False)
         hoja_tareas = writer.sheets["Tareas"]
 
@@ -310,8 +283,8 @@ def generar_excel(df: pd.DataFrame) -> bytes:
         hoja_tareas.auto_filter.ref = hoja_tareas.dimensions
         hoja_tareas.sheet_view.showGridLines = False
 
-        # ---------- Hoja 2: Dashboard -------------------------------------
-        hoja_dash = writer.book.create_sheet("Dashboard", 0)  # la deja primera
+        
+        hoja_dash = writer.book.create_sheet("Dashboard", 0)  
         for letra, ancho in zip("ABCDE", [22, 16, 16, 16, 16]):
             hoja_dash.column_dimensions[letra].width = ancho
         hoja_dash.column_dimensions["F"].width = 17.17
@@ -323,7 +296,7 @@ def generar_excel(df: pd.DataFrame) -> bytes:
         hoja_dash["A2"] = f"Generado el {date.today().strftime('%d/%m/%Y')}"
         hoja_dash["A2"].font = Font(name="Arial", size=10, color="6B7280")
 
-        # --- Tarjetas KPI (resumen general) ---
+        
         _tarjeta_kpi(hoja_dash, 4, 1, "Total de tareas", metricas["total_tareas"])
         _tarjeta_kpi(hoja_dash, 4, 2, "Gerentes con tareas", metricas["total_gerentes"])
         _tarjeta_kpi(hoja_dash, 4, 3, "Abiertas", metricas["total_abiertas"])
@@ -337,7 +310,7 @@ def generar_excel(df: pd.DataFrame) -> bytes:
 
         fila = 8
 
-        # --- Tabla + gráfica: efectividad por gerente ---
+        
         hoja_dash.cell(row=fila, column=1, value="Efectividad por gerente").font = Font(
             name="Arial", size=12, bold=True, color=NAVY
         )
@@ -349,7 +322,7 @@ def generar_excel(df: pd.DataFrame) -> bytes:
 
         fila = fila_fin_tabla_g + 2
 
-        # --- Tabla + gráfica: distribución por semáforo ---
+        
         hoja_dash.cell(row=fila, column=1, value="Distribución por semáforo").font = Font(
             name="Arial", size=12, bold=True, color=NAVY
         )
@@ -360,7 +333,7 @@ def generar_excel(df: pd.DataFrame) -> bytes:
 
         fila += 1
 
-        # --- Tabla: distribución por categoría ---
+        
         hoja_dash.cell(row=fila, column=1, value="Tareas por categoría").font = Font(
             name="Arial", size=12, bold=True, color=NAVY
         )
@@ -370,7 +343,7 @@ def generar_excel(df: pd.DataFrame) -> bytes:
 
         fila += 1
 
-        # --- Tabla: antigüedad de tareas vencidas (aging) ---
+        
         hoja_dash.cell(row=fila, column=1, value="Antigüedad de tareas vencidas (abiertas)").font = Font(
             name="Arial", size=12, bold=True, color=NAVY
         )
@@ -381,9 +354,7 @@ def generar_excel(df: pd.DataFrame) -> bytes:
     return buffer.getvalue()
 
 
-# --------------------------------------------------------------
-# Evaluación por periodo (reglas del Director)
-# --------------------------------------------------------------
+
 def calcular_evaluacion(estado, fecha_vencimiento, fecha_terminacion, inicio, fin):
     """
     Tareas pendientes:
@@ -425,7 +396,7 @@ def generar_excel_evaluacion(df: pd.DataFrame, inicio: date, fin: date) -> bytes
         axis=1,
     )
 
-    # Resumen de cumplimiento por gerente (excluye N.A. del % de cumplimiento)
+    
     filas_resumen = []
     for gerente, grupo in df_eval.groupby("Gerente"):
         ok = (grupo["Evaluación"] == "OK").sum()
@@ -439,10 +410,7 @@ def generar_excel_evaluacion(df: pd.DataFrame, inicio: date, fin: date) -> bytes
         })
     df_resumen = pd.DataFrame(filas_resumen).sort_values("Gerente")
 
-    # La tabla principal solo debe mostrar las tareas que SÍ aplican al
-    # periodo (Evaluación == "OK" o "X"); las "N.A." (no les tocaba en
-    # este periodo) se excluyen de la tabla pero siguen contándose en
-    # el resumen de cumplimiento por gerente, a la derecha.
+    
     df_detalle = df_eval[df_eval["Evaluación"] != "N.A."].copy()
 
     buffer = io.BytesIO()
@@ -476,7 +444,7 @@ def generar_excel_evaluacion(df: pd.DataFrame, inicio: date, fin: date) -> bytes
         hoja.freeze_panes = "A7"
         hoja.auto_filter.ref = f"A6:{get_column_letter(len(columnas_detalle))}{6 + len(df_detalle)}"
 
-        # ---- Resumen de cumplimiento por gerente, a la derecha ----
+        
         col_resumen = len(columnas_detalle) + 2
         hoja.cell(row=6, column=col_resumen, value="Resumen de cumplimiento por gerente").font = Font(
             name="Arial", size=12, bold=True, color=NAVY
@@ -490,9 +458,7 @@ def generar_excel_evaluacion(df: pd.DataFrame, inicio: date, fin: date) -> bytes
     return buffer.getvalue()
 
 
-# --------------------------------------------------------------
-# UI
-# --------------------------------------------------------------
+
 if _mostrar_debug:
     mostrar_debug_credenciales()
 
@@ -524,7 +490,7 @@ if generar:
         for err in errores:
             st.warning(f"⚠️ No se pudo leer la cuenta de {err}")
 
-    # Filtrar solo las listas seleccionadas (AA, AB, BA, BB por default)
+    
     if not df.empty and listas_seleccionadas:
         total_antes = len(df)
         df = df[df["Lista"].isin(listas_seleccionadas)]
