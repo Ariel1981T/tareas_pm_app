@@ -1,12 +1,4 @@
-"""
-Capa de acceso a datos: Supabase.
 
-Requiere en .streamlit/secrets.toml:
-
-[supabase]
-url = "https://xxxx.supabase.co"
-key = "xxxx"
-"""
 
 import streamlit as st
 from supabase import create_client, Client
@@ -22,9 +14,7 @@ def get_client() -> Client:
     return create_client(url, key)
 
 
-# --------------------------------------------------------------
-# Usuarios
-# --------------------------------------------------------------
+
 def obtener_usuarios(rol: str = None):
     sb = get_client()
     q = sb.table("usuarios").select("*").eq("activo", True)
@@ -39,9 +29,7 @@ def obtener_usuario_por_correo(correo: str):
     return res[0] if res else None
 
 
-# --------------------------------------------------------------
-# Tareas
-# --------------------------------------------------------------
+
 def crear_tarea(datos: dict, gerente_correo: str = None):
     """
     Crea la tarea en Supabase (fuente de verdad) y, si se indica el correo
@@ -137,9 +125,7 @@ def cerrar_tarea(tarea_id: str, usuario_id: str, fecha_real_termino: date = None
         )
 
 
-# --------------------------------------------------------------
-# Aplazamientos
-# --------------------------------------------------------------
+
 def solicitar_aplazamiento(tarea_id: str, fecha_actual: date, fecha_solicitada: date,
                              motivo: str, usuario_id: str):
     sb = get_client()
