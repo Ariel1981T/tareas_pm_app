@@ -1,14 +1,4 @@
-"""
-VERSIÓN DEMO — Sistema de Tareas PM · IMEMSA
 
-No requiere Supabase, Google Chat ni Google Tasks configurados.
-Todos los datos viven en memoria (st.session_state) solo para poder
-ver y navegar la interfaz. Al recargar la página se reinicia el demo.
-
-Cuando tengan las credenciales reales listas, el archivo a usar en
-Streamlit Cloud es `app.py` (la versión conectada a Supabase),
-no este.
-"""
 
 import streamlit as st
 from datetime import date, timedelta
@@ -39,9 +29,7 @@ st.markdown("""
 st.markdown('<div class="banner-demo">🧪 MODO DEMO — datos de ejemplo, no conectado a Supabase/Chat/Tasks</div>',
             unsafe_allow_html=True)
 
-# ----------------------------------------------------------------
-# Datos de ejemplo (en memoria)
-# ----------------------------------------------------------------
+
 HOY = date.today()
 
 if "usuarios_demo" not in st.session_state:
@@ -109,9 +97,7 @@ usuarios = st.session_state["usuarios_demo"]
 tareas = st.session_state["tareas_demo"]
 aplazamientos = st.session_state["aplazamientos_demo"]
 
-# ----------------------------------------------------------------
-# Login demo (elige un usuario de la lista, no valida contraseña)
-# ----------------------------------------------------------------
+
 if "usuario_demo" not in st.session_state:
     st.title("📋 Sistema de Tareas · IMEMSA (DEMO)")
     st.subheader("Selecciona con qué usuario quieres entrar")
@@ -146,13 +132,13 @@ def fila_tarea(t):
     return est
 
 
-# ==================================================================
+
 if seccion == "Dashboard de métricas":
     st.subheader("Dashboard de métricas")
 
     gerentes = [u for u in usuarios if u["rol"] == "Gerente"]
 
-    # ---- 1. % de efectividad por gerente --------------------------
+    
     st.markdown("#### % de efectividad por gerente")
     st.caption("Tareas cerradas en tiempo ÷ total de tareas cerradas")
     filas_efectividad = []
@@ -175,7 +161,7 @@ if seccion == "Dashboard de métricas":
 
     st.divider()
 
-    # ---- 2. Distribución por prioridad -----------------------------
+    
     st.markdown("#### Distribución de tareas por prioridad")
     conteo_prioridad = {"Alta": 0, "Media": 0, "Baja": 0, "Sin clasificar": 0}
     for t in tareas:
@@ -190,7 +176,7 @@ if seccion == "Dashboard de métricas":
 
     st.divider()
 
-    # ---- 3. Antigüedad de tareas abiertas (aging) -------------------
+    
     st.markdown("#### Antigüedad de tareas abiertas vencidas (aging)")
     st.caption("Días de atraso de las tareas que siguen abiertas y ya vencieron")
     buckets = {"0-3 días": 0, "4-7 días": 0, "8+ días": 0}
@@ -216,7 +202,7 @@ if seccion == "Dashboard de métricas":
         st.success("No hay tareas abiertas vencidas en este momento.")
 
 
-# ==================================================================
+
 elif seccion == "Asignar tarea":
     st.subheader("Asignar nueva tarea")
     gerentes = [u for u in usuarios if u["rol"] == "Gerente"]
@@ -244,7 +230,7 @@ elif seccion == "Asignar tarea":
                        f"y se refleja en Google Tasks del gerente).")
 
 
-# ==================================================================
+
 elif seccion == "Aplazamientos pendientes":
     st.subheader("Solicitudes de aplazamiento pendientes")
     if not aplazamientos:
@@ -267,7 +253,7 @@ elif seccion == "Aplazamientos pendientes":
                 st.rerun()
 
 
-# ==================================================================
+
 elif seccion == "Reporte por gerente":
     st.subheader("Informe por gerente")
     gerentes = [u for u in usuarios if u["rol"] == "Gerente"]
@@ -287,7 +273,7 @@ elif seccion == "Reporte por gerente":
         st.info("Este gerente no tiene tareas registradas.")
 
 
-# ==================================================================
+
 elif seccion == "Todas las tareas":
     st.subheader("Todas las tareas · vista de semáforo")
     for t in tareas:
@@ -306,7 +292,7 @@ elif seccion == "Todas las tareas":
                     st.rerun()
 
 
-# ==================================================================
+
 elif seccion == "Mis tareas":
     st.subheader("Mis tareas")
     mis_tareas = [t for t in tareas if t["gerente_id"] == usuario["id"]]
@@ -342,7 +328,7 @@ elif seccion == "Mis tareas":
                         st.rerun()
 
 
-# ==================================================================
+
 elif seccion == "Solicitar aplazamiento":
     st.subheader("Solicitar aplazamiento")
     mis_abiertas = [t for t in tareas if t["gerente_id"] == usuario["id"] and t["estado"] == "Abierta"]
