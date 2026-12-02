@@ -1,23 +1,4 @@
-"""
-Integración con Google Tasks API (Fase 1 - un solo sentido: Streamlit -> Tasks).
 
-Usa una cuenta de servicio de Google Cloud con delegación de dominio completo
-(domain-wide delegation) para actuar EN NOMBRE de cada gerente y escribir
-en SU lista de Google Tasks personal, sin que cada gerente tenga que
-autorizar manualmente.
-
-Requiere en .streamlit/secrets.toml, la sección [google_service_account]
-con el contenido íntegro del JSON descargado al crear la cuenta de servicio
-en Google Cloud Console (ver guía paso a paso).
-
-Importante (por diseño, confirmado con el usuario):
-- Esto es de UN SOLO SENTIDO. Lo que el gerente haga directo en la app de
-  Google Tasks (ej. marcarla como completada) NO se refleja de vuelta en
-  Streamlit. El cierre oficial de una tarea SOLO ocurre dentro de Streamlit.
-- Si falla la sincronización con Google, la operación en Supabase (fuente
-  de verdad) igual se completa; el error se guarda en `google_sync_error`
-  para revisión, sin bloquear al usuario.
-"""
 
 from datetime import date
 from typing import Optional
@@ -29,7 +10,6 @@ from googleapiclient.errors import HttpError
 
 SCOPES = ["https://www.googleapis.com/auth/tasks"]
 
-# Título de la lista de tareas que se crea/usa dentro de la cuenta del gerente
 NOMBRE_LISTA = "IMEMSA · Tareas asignadas"
 
 
@@ -73,7 +53,7 @@ def crear_tarea_google(gerente_correo: str, titulo: str, descripcion: str,
             "title": f"[{folio}] {titulo}",
             "notes": (descripcion or "") + "\n\n⚠️ El cierre de esta tarea se confirma en Streamlit, "
                                             "no marcándola aquí como completada.",
-            # Google Tasks solo acepta fecha (hora fija a medianoche UTC)
+            
             "due": f"{fecha_vencimiento.isoformat()}T00:00:00.000Z",
         }
         creada = servicio.tasks().insert(tasklist=tasklist_id, body=cuerpo).execute()
