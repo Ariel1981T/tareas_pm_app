@@ -1,17 +1,4 @@
-"""
-Notificaciones salientes:
-- Google Chat: vía webhook entrante de un espacio (Space).
-- Gmail SMTP: como respaldo / notificación formal por correo.
 
-Requiere en .streamlit/secrets.toml:
-
-[google_chat]
-webhook_url = "https://chat.googleapis.com/v1/spaces/XXX/messages?key=...&token=..."
-
-[gmail]
-usuario = "notificaciones@imemsa.com"
-password = "app-password-de-16-digitos"
-"""
 
 import requests
 import smtplib
